@@ -7,6 +7,8 @@ export type Action =
   | { type: 'FETCH_SUCCESS'; payload: { id: number; weather: CurrentWeather } }
   | { type: 'FETCH_ERROR'; payload: { id: number; error: string } };
 
+export const initialState: SavedLocationWithWeather[] = [];
+
 export function savedLocationsReducer(
   state: SavedLocationWithWeather[],
   action: Action,
@@ -47,7 +49,7 @@ export function savedLocationsReducer(
     case 'FETCH_ERROR':
       return state.map((loc) =>
         loc.id === action.payload.id
-          ? { ...loc, state: 'error', error: action.payload.error }
+          ? { ...loc, status: 'error', error: action.payload.error }
           : loc,
       );
 

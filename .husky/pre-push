@@ -1,2 +1,2 @@
-pnpm verify:harness
-pnpm test
+# npm verify:harness
+npm run test

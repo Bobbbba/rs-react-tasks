@@ -1,18 +1,24 @@
 # Decision log — Weather Dashboard (Task 1)
 
 ### Added
+
 - Создана ветка `functional-components_bobbbba` от ветки `functional-components`.
 
 ### Decisions
+
 - **Сессия 0-Setup**: Установлены и настроены Vitest + RTL + jsdom для тестирования, Oxlint + Oxfmt для линтинга и форматирования, Husky + lint-staged для pre-commit проверок.
 - **MSW**: Выбран Mock Service Worker для мокирования API в тестах, так как Vitest официально рекомендует его для перехвата сетевых запросов в Node-окружении.
 - **Husky**: Pre-commit хук запускает `lint-staged`, который применяет `oxlint --fix` и `oxfmt --write` только к staged-файлам, что ускоряет проверку.
 - **Сессия 1-Types**: Создан файл `types.ts` с интерфейсами `SavedLocation`, `CurrentWeather` и `GeocodingResponse`, точно описывающими ответы API Open-Meteo. Включен `import type` из-за настройки `verbatimModuleSyntax`.
 - **State Management (Редьюсер)**: Выбрано использование `useReducer` для управления списком сохранённых локаций. Создан `savedLocationsReducer` с использованием дискриминированного union для экшенов (`ADD`, `REMOVE`, `FETCH_START`, `FETCH_SUCCESS`, `FETCH_ERROR`).
-    - *Обоснование*: `useReducer` делает явными переходы состояний для каждой локации (idle/loading/success/error), в отличие от `useState` с вложенными объектами, что облегчает тестирование.
+  - _Обоснование_: `useReducer` делает явными переходы состояний для каждой локации (idle/loading/success/error), в отличие от `useState` с вложенными объектами, что облегчает тестирование.
+  - **Сессия 2 (Тесты редьюсера)**: Написаны unit-тесты для `savedLocationsReducer` с использованием Vitest. Покрыты сценарии добавления (ADD), предотвращения дубликатов, удаления (REMOVE), а также переходы состояний загрузки (FETCH_START, FETCH_SUCCESS, FETCH_ERROR).
+  - _Обоснование_: Редьюсер тестируется как чистая функция изолированно от UI. Это гарантирует корректность бизнес-логики до начала работы над компонентами и дает быструю обратную связь без необходимости рендерить DOM.
 
 ### Changed
+
 - Нет
 
 ### Fixed
+
 - Нет
