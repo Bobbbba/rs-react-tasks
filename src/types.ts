@@ -30,6 +30,12 @@ export interface GeocodingResult {
   admin1?: string;
 }
 
+export interface GeocodingResponse {
+  results?: GeocodingResult[];
+  error?: boolean;
+  reason?: string;
+}
+
 export interface ForecastResponse {
   latitude: number;
   longitude: number;
