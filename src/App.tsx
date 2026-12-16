@@ -6,13 +6,14 @@
  * assistant, and build it in small, understood steps. Replace this component as
  * you go, and record each decision in CHANGELOG.md.
  */
-import { useState, useEffect, useReducer } from 'react';
+import { useCallback, useState, useEffect, useReducer } from 'react';
 import { SearchBar } from './components/SearchBar';
 import { WeatherCard } from './components/WeatherCard';
 import { SavedLocations } from './components/SavedLocation';
 import { searchCity, fetchWeather } from './api/weatherApi';
 import { savedLocationsReducer } from './reducers/savedLocationsWithWeather';
 import { useLocalStorage } from './hooks/useLocalStorage';
+import { UnitToggle } from './components/UnitToggle';
 
 import type { CurrentWeather, FetchStatus, SavedLocation, SavedLocationWithWeather } from './types';
 
@@ -31,7 +32,7 @@ function App() {
   const [weather, setWeather] = useState<CurrentWeather | null>(null);
   const [status, setStatus] = useState<FetchStatus>('idle');
   const [error, setError] = useState<string | null>(null);
-  const [unit] = useState<'C' | 'F'>('C');
+  const [unit, setUnit] = useState<'C' | 'F'>('C');
 
   useEffect(() => {
     setStoredLocations(
@@ -45,7 +46,7 @@ function App() {
     );
   }, [locations, setStoredLocations]);
 
-  const loadWeatherForLocation = async (loc: SavedLocationWithWeather) => {
+  const loadWeatherForLocation = useCallback(async (loc: SavedLocationWithWeather) => {
     dispatch({ type: 'FETCH_START', payload: loc.id });
     try {
       const w = await fetchWeather(loc.latitude, loc.longitude);
@@ -56,7 +57,7 @@ function App() {
         payload: { id: loc.id, error: e instanceof Error ? e.message : 'Ошибка' },
       });
     }
-  };
+  });
   useEffect(() => {
     locations.forEach((loc) => {
       if (loc.status === 'idle') {
@@ -89,6 +90,7 @@ function App() {
   return (
     <div>
       <h1>Weather Dashboard</h1>
+      <UnitToggle unit={unit} onChange={setUnit} />
       <SearchBar onSearch={handleSearch} />
 
       {status === 'loading' && <p>Загрузка...</p>}
