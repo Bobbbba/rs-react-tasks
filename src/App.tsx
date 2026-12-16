@@ -35,6 +35,7 @@ function App() {
   const [status, setStatus] = useState<FetchStatus>('idle');
   const [error, setError] = useState<string | null>(null);
   const [unit, setUnit] = useState<'C' | 'F'>('C');
+  const [lastGeo, setLastGeo] = useState<SavedLocation | null>(null);
 
   useEffect(() => {
     setStoredLocations(
@@ -78,15 +79,26 @@ function App() {
       if (!geo.results || geo.results.length === 0) {
         throw new Error('Город не найден');
       }
-      const { latitude, longitude, name } = geo.results[0];
-      setCity(name);
-      const w = await fetchWeather(latitude, longitude);
+      const geoResult = geo.results[0];
+      setCity(geoResult.name);
+      setLastGeo({
+        id: geoResult.id,
+        name: geoResult.name,
+        latitude: geoResult.latitude,
+        longitude: geoResult.longitude,
+        country: geoResult.country,
+      });
+      const w = await fetchWeather(geoResult.latitude, geoResult.longitude);
       setWeather(w);
       setStatus('success');
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Неизвестная ошибка');
       setStatus('error');
     }
+  };
+  const handleSave = () => {
+    if (!weather || !lastGeo) return;
+    dispatch({ type: 'ADD', payload: lastGeo });
   };
   return (
     <ErrorBoundary>
@@ -98,7 +110,7 @@ function App() {
         {status === 'loading' && <p>Загрузка...</p>}
         {status === 'error' && <p role="alert">{error}</p>}
         {status === 'success' && weather && (
-          <WeatherCard city={city} weather={weather} unit={unit} />
+          <WeatherCard city={city} weather={weather} unit={unit} onSave={handleSave} />
         )}
         <SavedLocations
           locations={locations}
