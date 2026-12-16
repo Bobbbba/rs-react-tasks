@@ -2,12 +2,12 @@ import type { SavedLocationWithWeather } from '../types';
 
 interface SavedLocationsProps {
   locations: SavedLocationWithWeather[];
-  unit: 'C' | 'F';
+
   onRemove: (id: number) => void;
   onRefresh: (loc: SavedLocationWithWeather) => void;
 }
 
-export function SavedLocations({ locations, unit, onRemove, onRefresh }: SavedLocationsProps) {
+export function SavedLocations({ locations, onRemove, onRefresh }: SavedLocationsProps) {
   if (locations.length === 0) {
     return <p>нет сохраненных мест</p>;
   }
@@ -17,6 +17,7 @@ export function SavedLocations({ locations, unit, onRemove, onRefresh }: SavedLo
       <h2>Сохраненные места</h2>
       <ul>
         {locations.map((loc) => {
+          const unit = loc.unit;
           const temp =
             loc.weather && unit === 'F'
               ? (loc.weather?.temperature * 9) / 5 + 32

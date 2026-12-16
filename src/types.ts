@@ -1,9 +1,11 @@
+export type Unit = 'C' | 'F';
 export interface SavedLocation {
   id: number;
   name: string;
   latitude: number;
   longitude: number;
   country?: string;
+  unit: Unit;
 }
 
 export type FetchStatus = 'idle' | 'loading' | 'success' | 'error';

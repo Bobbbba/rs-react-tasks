@@ -27,7 +27,11 @@ function App() {
 
   const [locations, dispatch] = useReducer(
     savedLocationsReducer,
-    storedLocations.map((loc) => ({ ...loc, status: 'idle' as FetchStatus })),
+    storedLocations.map((loc) => ({
+      ...loc,
+      unit: loc.unit ?? 'C',
+      status: 'idle' as FetchStatus,
+    })),
   );
 
   const [city, setCity] = useState('');
@@ -40,12 +44,13 @@ function App() {
 
   useEffect(() => {
     setStoredLocations(
-      locations.map(({ id, name, latitude, longitude, country }) => ({
+      locations.map(({ id, name, latitude, longitude, country, unit: locUnit }) => ({
         id,
         name,
         latitude,
         longitude,
         country,
+        unit: locUnit,
       })),
     );
   }, [locations, setStoredLocations]);
@@ -54,11 +59,17 @@ function App() {
     dispatch({ type: 'FETCH_START', payload: loc.id });
     try {
       const w = await fetchWeather(loc.latitude, loc.longitude);
-      dispatch({ type: 'FETCH_SUCCESS', payload: { id: loc.id, weather: w } });
+      dispatch({
+        type: 'FETCH_SUCCESS',
+        payload: { id: loc.id, weather: w },
+      });
     } catch (e) {
       dispatch({
         type: 'FETCH_ERROR',
-        payload: { id: loc.id, error: e instanceof Error ? e.message : 'Ошибка' },
+        payload: {
+          id: loc.id,
+          error: e instanceof Error ? e.message : 'Ошибка',
+        },
       });
     }
   }, []);
@@ -92,6 +103,7 @@ function App() {
           latitude: geoResult.latitude,
           longitude: geoResult.longitude,
           country: geoResult.country,
+          unit,
         });
         const w = await fetchWeather(geoResult.latitude, geoResult.longitude, controller.signal);
         setWeather(w);
@@ -105,7 +117,7 @@ function App() {
     void load();
 
     return () => controller.abort();
-  }, [searchQuery]);
+  }, [searchQuery, unit]);
 
   const handleSave = () => {
     if (!weather || !lastGeo) return;
@@ -115,8 +127,17 @@ function App() {
     <ErrorBoundary>
       <div>
         <h1>Weather Dashboard</h1>
-        <UnitToggle unit={unit} onChange={setUnit} />
-        <SearchBar onSearch={(q) => setSearchQuery(q)} />
+        <div
+          style={{
+            display: 'flex',
+            gap: '8px',
+            alignItems: 'center',
+            flexWrap: 'wrap',
+          }}
+        >
+          <SearchBar onSearch={(q) => setSearchQuery(q)} />
+          <UnitToggle unit={unit} onChange={setUnit} />
+        </div>
 
         {status === 'loading' && <p>Загрузка...</p>}
         {status === 'error' && <p role="alert">{error}</p>}
@@ -125,7 +146,6 @@ function App() {
         )}
         <SavedLocations
           locations={locations}
-          unit={unit}
           onRemove={(id) => dispatch({ type: 'REMOVE', payload: id })}
           onRefresh={(loc) => void loadWeatherForLocation(loc)}
         />

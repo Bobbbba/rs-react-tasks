@@ -7,6 +7,7 @@ const mockLocation: SavedLocation = {
   name: 'Minsk',
   latitude: 53.9,
   longitude: 27.5,
+  unit: 'C',
 };
 
 const mockWeather: CurrentWeather = {
