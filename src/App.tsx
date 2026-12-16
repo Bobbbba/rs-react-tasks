@@ -31,6 +31,7 @@ function App() {
   );
 
   const [city, setCity] = useState('');
+  const [searchQuery, setSearchQuery] = useState<string | null>(null);
   const [weather, setWeather] = useState<CurrentWeather | null>(null);
   const [status, setStatus] = useState<FetchStatus>('idle');
   const [error, setError] = useState<string | null>(null);
@@ -69,33 +70,43 @@ function App() {
     });
   }, [locations, loadWeatherForLocation]);
 
-  const handleSearch = async (query: string) => {
-    setCity(query);
-    setStatus('loading');
-    setError(null);
-    setWeather(null);
-    try {
-      const geo = await searchCity(query);
-      if (!geo.results || geo.results.length === 0) {
-        throw new Error('Город не найден');
+  useEffect(() => {
+    if (!searchQuery) return;
+
+    const controller = new AbortController();
+
+    const load = async () => {
+      setStatus('loading');
+      setError(null);
+      setWeather(null);
+      try {
+        const geo = await searchCity(searchQuery, controller.signal);
+        if (!geo.results || geo.results.length === 0) {
+          throw new Error('Город не найден');
+        }
+        const geoResult = geo.results[0];
+        setCity(geoResult.name);
+        setLastGeo({
+          id: geoResult.id,
+          name: geoResult.name,
+          latitude: geoResult.latitude,
+          longitude: geoResult.longitude,
+          country: geoResult.country,
+        });
+        const w = await fetchWeather(geoResult.latitude, geoResult.longitude, controller.signal);
+        setWeather(w);
+        setStatus('success');
+      } catch (e) {
+        if (e instanceof DOMException && e.name === 'AbortError') return;
+        setError(e instanceof Error ? e.message : 'Неизвестная ошибка');
+        setStatus('error');
       }
-      const geoResult = geo.results[0];
-      setCity(geoResult.name);
-      setLastGeo({
-        id: geoResult.id,
-        name: geoResult.name,
-        latitude: geoResult.latitude,
-        longitude: geoResult.longitude,
-        country: geoResult.country,
-      });
-      const w = await fetchWeather(geoResult.latitude, geoResult.longitude);
-      setWeather(w);
-      setStatus('success');
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Неизвестная ошибка');
-      setStatus('error');
-    }
-  };
+    };
+    void load();
+
+    return () => controller.abort();
+  }, [searchQuery]);
+
   const handleSave = () => {
     if (!weather || !lastGeo) return;
     dispatch({ type: 'ADD', payload: lastGeo });
@@ -105,7 +116,7 @@ function App() {
       <div>
         <h1>Weather Dashboard</h1>
         <UnitToggle unit={unit} onChange={setUnit} />
-        <SearchBar onSearch={handleSearch} />
+        <SearchBar onSearch={(q) => setSearchQuery(q)} />
 
         {status === 'loading' && <p>Загрузка...</p>}
         {status === 'error' && <p role="alert">{error}</p>}

@@ -1,8 +1,8 @@
 import type { GeocodingResponse, ForecastResponse, CurrentWeather } from '../types';
 
-export async function searchCity(city: string): Promise<GeocodingResponse> {
+export async function searchCity(city: string, signal?: AbortSignal): Promise<GeocodingResponse> {
   const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=ru&format=json`;
-  const res = await fetch(url);
+  const res = await fetch(url, { signal });
   if (!res.ok) throw new Error(`Ошибка поиска города: ${res.status}`);
   return res.json();
 }
