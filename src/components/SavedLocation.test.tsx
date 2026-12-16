@@ -15,12 +15,14 @@ const mockLoc: SavedLocationWithWeather = {
 
 describe('SavedLocations', () => {
   it('показывает пустое состояние', () => {
-    render(<SavedLocations locations={[]} unit="C" onRemove={vi.fn()} />);
+    render(<SavedLocations locations={[]} unit="C" onRemove={vi.fn()} onRefresh={vi.fn()} />);
     expect(screen.getByText(/нет сохраненных мест/iu)).toBeInTheDocument();
   });
 
   it('показывает локацию с погодой', () => {
-    render(<SavedLocations locations={[mockLoc]} unit="C" onRemove={vi.fn()} />);
+    render(
+      <SavedLocations locations={[mockLoc]} unit="C" onRemove={vi.fn()} onRefresh={vi.fn()} />,
+    );
     expect(screen.getByText('Минск')).toBeInTheDocument();
     expect(screen.getByText(/температура: 15°c/iu)).toBeInTheDocument();
   });
@@ -31,15 +33,29 @@ describe('SavedLocations', () => {
       status: 'loading',
       weather: undefined,
     };
-    render(<SavedLocations locations={[loadingLoc]} unit="C" onRemove={vi.fn()} />);
+    render(
+      <SavedLocations locations={[loadingLoc]} unit="C" onRemove={vi.fn()} onRefresh={vi.fn()} />,
+    );
     expect(screen.getByText(/загрузка/iu)).toBeInTheDocument();
   });
 
   it('вызывает onRemove при клике на «Удалить»', async () => {
     const user = userEvent.setup();
     const onRemove = vi.fn();
-    render(<SavedLocations locations={[mockLoc]} unit="C" onRemove={onRemove} />);
+    render(
+      <SavedLocations locations={[mockLoc]} unit="C" onRemove={onRemove} onRefresh={vi.fn()} />,
+    );
     await user.click(screen.getByRole('button', { name: /удалить/iu }));
     expect(onRemove).toHaveBeenCalledWith(1);
+  });
+
+  it('вызывает onRefresh при клике на «Обновить»', async () => {
+    const user = userEvent.setup();
+    const onRefresh = vi.fn();
+    render(
+      <SavedLocations locations={[mockLoc]} unit="C" onRemove={vi.fn()} onRefresh={onRefresh} />,
+    );
+    await user.click(screen.getByRole('button', { name: /обновить/iu }));
+    expect(onRefresh).toHaveBeenCalledWith(mockLoc);
   });
 });

@@ -116,6 +116,7 @@ function App() {
           locations={locations}
           unit={unit}
           onRemove={(id) => dispatch({ type: 'REMOVE', payload: id })}
+          onRefresh={(loc) => void loadWeatherForLocation(loc)}
         />
       </div>
     </ErrorBoundary>

@@ -4,9 +4,10 @@ interface SavedLocationsProps {
   locations: SavedLocationWithWeather[];
   unit: 'C' | 'F';
   onRemove: (id: number) => void;
+  onRefresh: (loc: SavedLocationWithWeather) => void;
 }
 
-export function SavedLocations({ locations, unit, onRemove }: SavedLocationsProps) {
+export function SavedLocations({ locations, unit, onRemove, onRefresh }: SavedLocationsProps) {
   if (locations.length === 0) {
     return <p>нет сохраненных мест</p>;
   }
@@ -33,6 +34,9 @@ export function SavedLocations({ locations, unit, onRemove }: SavedLocationsProp
                   {tempSymbol} , ветер: {loc.weather.windSpeed} км/ч{' '}
                 </p>
               )}
+              <button type="button" onClick={() => onRefresh(loc)}>
+                Обновить
+              </button>
               <button type="button" onClick={() => onRemove(loc.id)}>
                 Удалить
               </button>
