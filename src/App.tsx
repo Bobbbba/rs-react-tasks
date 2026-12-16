@@ -14,6 +14,7 @@ import { searchCity, fetchWeather } from './api/weatherApi';
 import { savedLocationsReducer } from './reducers/savedLocationsWithWeather';
 import { useLocalStorage } from './hooks/useLocalStorage';
 import { UnitToggle } from './components/UnitToggle';
+import { ErrorBoundary } from './components/ErrorBoundary';
 
 import type { CurrentWeather, FetchStatus, SavedLocation, SavedLocationWithWeather } from './types';
 
@@ -88,20 +89,24 @@ function App() {
     }
   };
   return (
-    <div>
-      <h1>Weather Dashboard</h1>
-      <UnitToggle unit={unit} onChange={setUnit} />
-      <SearchBar onSearch={handleSearch} />
+    <ErrorBoundary>
+      <div>
+        <h1>Weather Dashboard</h1>
+        <UnitToggle unit={unit} onChange={setUnit} />
+        <SearchBar onSearch={handleSearch} />
 
-      {status === 'loading' && <p>Загрузка...</p>}
-      {status === 'error' && <p role="alert">{error}</p>}
-      {status === 'success' && weather && <WeatherCard city={city} weather={weather} unit={unit} />}
-      <SavedLocations
-        locations={locations}
-        unit={unit}
-        onRemove={(id) => dispatch({ type: 'REMOVE', payload: id })}
-      />
-    </div>
+        {status === 'loading' && <p>Загрузка...</p>}
+        {status === 'error' && <p role="alert">{error}</p>}
+        {status === 'success' && weather && (
+          <WeatherCard city={city} weather={weather} unit={unit} />
+        )}
+        <SavedLocations
+          locations={locations}
+          unit={unit}
+          onRemove={(id) => dispatch({ type: 'REMOVE', payload: id })}
+        />
+      </div>
+    </ErrorBoundary>
   );
 }
 
