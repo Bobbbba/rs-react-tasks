@@ -57,7 +57,7 @@ function App() {
         payload: { id: loc.id, error: e instanceof Error ? e.message : 'Ошибка' },
       });
     }
-  });
+  }, []);
   useEffect(() => {
     locations.forEach((loc) => {
       if (loc.status === 'idle') {
