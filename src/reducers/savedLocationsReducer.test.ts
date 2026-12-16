@@ -23,7 +23,7 @@ const stateWithOneLocation: SavedLocationWithWeather[] = [
   },
 ];
 
-describe('savedLocationsReducer', () => {
+describe('savedLocationsReducer — CRUD', () => {
   it('должен добавлять новую локацию со статусом idle', () => {
     const action = { type: 'ADD', payload: mockLocation } as const;
     const newState = savedLocationsReducer(initialState, action);
@@ -48,7 +48,9 @@ describe('savedLocationsReducer', () => {
 
     expect(newState).toHaveLength(0);
   });
+});
 
+describe('savedLocationsReducer — fetch lifecycle', () => {
   it('должен менять статус на loading при FETCH_START', () => {
     const action = { type: 'FETCH_START', payload: mockLocation.id } as const;
     const newState = savedLocationsReducer(stateWithOneLocation, action);

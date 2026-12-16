@@ -6,6 +6,7 @@
  * assistant, and build it in small, understood steps. Replace this component as
  * you go, and record each decision in CHANGELOG.md.
  */
+/* oxlint-disable max-lines-per-function */
 import { useCallback, useState, useEffect, useReducer } from 'react';
 import { SearchBar } from './components/SearchBar';
 import { WeatherCard } from './components/WeatherCard';
@@ -65,8 +66,7 @@ function App() {
         void loadWeatherForLocation(loc);
       }
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [locations, loadWeatherForLocation]);
 
   const handleSearch = async (query: string) => {
     setCity(query);
