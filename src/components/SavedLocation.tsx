@@ -1,0 +1,45 @@
+import type { SavedLocationWithWeather } from '../types';
+
+interface SavedLocationsProps {
+  locations: SavedLocationWithWeather[];
+  unit: 'C' | 'F';
+  onRemove: (id: number) => void;
+}
+
+export function SavedLocations({ locations, unit, onRemove }: SavedLocationsProps) {
+  if (locations.length === 0) {
+    return <p>нет сохраненных мест</p>;
+  }
+
+  return (
+    <section aria-label="Сохраненные места">
+      <h2>Сохраненные места</h2>
+      <ul>
+        {locations.map((loc) => {
+          const temp =
+            loc.weather && unit === 'F'
+              ? (loc.weather?.temperature * 9) / 5 + 32
+              : loc.weather?.temperature;
+          const tempSymbol = unit === 'C' ? '°C' : '°F';
+          return (
+            <li key={loc.id}>
+              <h3>{loc.name}</h3>
+              {loc.status === 'loading' && <p>Загрузка...</p>}
+              {loc.status === 'error' && <p role="alert">{loc.error}</p>}
+              {loc.status === 'success' && loc.weather && (
+                <p>
+                  {' '}
+                  Температура: {Math.round(temp ?? 0)}
+                  {tempSymbol} , ветер: {loc.weather.windSpeed} км/ч{' '}
+                </p>
+              )}
+              <button type="button" onClick={() => onRemove(loc.id)}>
+                Удалить
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}

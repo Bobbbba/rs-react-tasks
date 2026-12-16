@@ -6,18 +6,66 @@
  * assistant, and build it in small, understood steps. Replace this component as
  * you go, and record each decision in CHANGELOG.md.
  */
-import { useState } from 'react';
-import { WeatherCard } from './components/WeatherCard';
-import { searchCity, fetchWeather } from './api/weatherApi';
+import { useState, useEffect, useReducer } from 'react';
 import { SearchBar } from './components/SearchBar';
-import type { CurrentWeather, FetchStatus } from './types';
+import { WeatherCard } from './components/WeatherCard';
+import { SavedLocations } from './components/SavedLocation';
+import { searchCity, fetchWeather } from './api/weatherApi';
+import { savedLocationsReducer } from './reducers/savedLocationsWithWeather';
+import { useLocalStorage } from './hooks/useLocalStorage';
+
+import type { CurrentWeather, FetchStatus, SavedLocation, SavedLocationWithWeather } from './types';
 
 function App() {
+  const [storedLocations, setStoredLocations] = useLocalStorage<SavedLocation[]>(
+    'saved-locations',
+    [],
+  );
+
+  const [locations, dispatch] = useReducer(
+    savedLocationsReducer,
+    storedLocations.map((loc) => ({ ...loc, status: 'idle' as FetchStatus })),
+  );
+
   const [city, setCity] = useState('');
   const [weather, setWeather] = useState<CurrentWeather | null>(null);
   const [status, setStatus] = useState<FetchStatus>('idle');
   const [error, setError] = useState<string | null>(null);
   const [unit] = useState<'C' | 'F'>('C');
+
+  useEffect(() => {
+    setStoredLocations(
+      locations.map(({ id, name, latitude, longitude, country }) => ({
+        id,
+        name,
+        latitude,
+        longitude,
+        country,
+      })),
+    );
+  }, [locations, setStoredLocations]);
+
+  const loadWeatherForLocation = async (loc: SavedLocationWithWeather) => {
+    dispatch({ type: 'FETCH_START', payload: loc.id });
+    try {
+      const w = await fetchWeather(loc.latitude, loc.longitude);
+      dispatch({ type: 'FETCH_SUCCESS', payload: { id: loc.id, weather: w } });
+    } catch (e) {
+      dispatch({
+        type: 'FETCH_ERROR',
+        payload: { id: loc.id, error: e instanceof Error ? e.message : 'Ошибка' },
+      });
+    }
+  };
+  useEffect(() => {
+    locations.forEach((loc) => {
+      if (loc.status === 'idle') {
+        void loadWeatherForLocation(loc);
+      }
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const handleSearch = async (query: string) => {
     setCity(query);
     setStatus('loading');
@@ -46,6 +94,11 @@ function App() {
       {status === 'loading' && <p>Загрузка...</p>}
       {status === 'error' && <p role="alert">{error}</p>}
       {status === 'success' && weather && <WeatherCard city={city} weather={weather} unit={unit} />}
+      <SavedLocations
+        locations={locations}
+        unit={unit}
+        onRemove={(id) => dispatch({ type: 'REMOVE', payload: id })}
+      />
     </div>
   );
 }
