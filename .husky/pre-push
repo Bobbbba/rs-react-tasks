@@ -1,2 +1,3 @@
-pnpm verify:harness
-pnpm test
+npm run lint
+npm run test
+npm run build

@@ -1,4 +1,9 @@
 {
+  "plugins": ["typescript", "react", "import"],
+  "rules": {
+    "no-unused-vars": "warn",
+    "no-console": "warn"
+  },
   "singleQuote": true,
   "semi": true,
   "tabWidth": 2,
